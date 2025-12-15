@@ -1,34 +1,39 @@
 import { useState } from "react";
 import UserLogin from "./components/UserLogin";
 import Posts from "./components/Posts";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import PostDetail from "./components/PostDetail";
+import NewPost from "./components/NewPost";
 
 const App = () => {
-  //로그인 시 사용자 정보 처리 state
   const [loginUser, setLoginUser] = useState(null);
-  //로그인 후 게시글 state
-  const [post, SetPost] = useState([]);
 
-  //사용자 정보 받아오기 처리 함수
   const handleUserInfo = (user) => {
     setLoginUser(user);
   };
 
-  const handlePostInfo = (postData) => {
-    SetPost(postData);
-  };
-
   return (
-    <div id="app">
-      {loginUser ? (
-        <>
-          <p>{loginUser.nickname}님 환영합니다</p>
-          {/* 로그인 성공 시 게시글 화면 보여주기 */}
-          <Posts onPost={handlePostInfo} posts={post} />
-        </>
-      ) : (
-        <UserLogin onUser={handleUserInfo} />
-      )}
-    </div>
+    <BrowserRouter>
+      <div id="app">
+        {
+          !loginUser ? (
+            <UserLogin onUser={handleUserInfo} />
+        ) :(
+          <>
+            <p>{loginUser.nickname}님 환영합니다.</p>
+            <Routes>
+              {/* 목록 페이지 */}
+              <Route path="/" element={<Posts/>} />
+              {/* 상세 페이지 */}
+              <Route path="/post/:id" element={<PostDetail userID={loginUser.id} />} />
+              {/* 새 글 작성 페이지 */}
+              {/* 로그인한 user의 id 넘겨주기 -> props 사용 */}
+              <Route path="/newPost" element={<NewPost userID={loginUser.id} />} />
+            </Routes>
+          </>
+        )}
+      </div>
+    </BrowserRouter>
   );
 };
 

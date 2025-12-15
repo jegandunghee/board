@@ -52,6 +52,7 @@ export const loginUser = async  ({email, password}) => {
 
     //data값이 없을 때 에러 출력하기
     if(error || !data){
+      console.log("뭔데");
       throw new Error('이메일 또는 비밀번호가 잘못되었습니다.')
     }
     //값이 정상적일때 전달 받은 값을 data에 돌려주기

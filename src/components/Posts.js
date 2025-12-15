@@ -1,43 +1,65 @@
-import { useEffect } from "react";
-import { getPosts } from "../API/postsAPI";
+import { useEffect, useState } from "react"
+import {getPosts} from '../API/postsAPI';
+import { Link } from "react-router-dom";
 
-const Posts = ({onPost, posts }) => {
-  useEffect(() => {
-    const getPostsData = async () => {
-      try {
+const Posts = () => {
+  const [posts,setPosts] = useState([]);
+  useEffect(()=>{
+    //전체 게시글 불러오기
+    const getPostData = async ()=>{
+      
+      try{
         const postData = await getPosts();
-        console.log("가져온 게시글:", postData);
-        //성공 시 onPost에 게시글 전달하기
-        onPost(postData);
-      } catch (error) {
+        
+        setPosts(postData);
+      } catch(error){
         console.log(error);
       }
-    };
-
-    getPostsData();
-    //의도적으로 한번만 실행. [] 경고밑줄은 무시하기
+    }
+    getPostData();
   },[]);
+
+  //게시글 시간 불러오기
+  const formatDate = (dateString)=>{
+    const date = new Date(dateString);
+    const dateText = date.toLocaleDateString('ko-KR',{
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    });
+    return dateText;
+  }
+
+  //게시글 style 지정
+  const style = {
+    display : 'flex',
+    listStyle:'none',
+    gap: '1rem'
+  }
 
   return (
     <div className="posts">
       <h2>자유게시판</h2>
       <ul>
-        {posts.map((p) => (
-          <li key={p.id}>
-            <p>제목: {p.title}</p>
-            <p>작성자: {p.users?.nickname ?? "작성자없음"}</p>
-            <p>
-              {/* {" "} << 공백을 위한 구문.  */}
-              작성일:{" "} 
-              {p.create_at
-                ? new Date(p.create_at).toLocaleString()
-                : "작성일없음"}
-            </p>
-          </li>
-        ))}
+        {
+          posts.map((item)=>{
+            return (
+              <li key={item.id}>
+                <Link to={`/post/${item.id}`} className="post-item" style={style}>
+                  <p className="post-title">{item.title}</p>
+                  <p className="post-nickname">{item.users.nickname}</p>
+                  <p>{formatDate(item.update_at)}</p>
+                </Link>
+              </li>
+            )
+          })
+        }
       </ul>
-    </div>
-  );
-};
 
-export default Posts;
+      {/* 새 글 작성 버튼  */}
+      <button><Link to = "/newPost">새 글 작성</Link></button>
+    </div>
+  )
+}
+
+export default Posts
