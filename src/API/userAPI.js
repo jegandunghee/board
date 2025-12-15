@@ -3,6 +3,12 @@ import {supabase} from './supabaseClient'
 /*회원가입 처리 */
 // email, password, nickname 입력받기 -> INSERT INTO 
 //조건 : 중복되는 email이 있으면 회원가입 불가. 
+/*
+SELECT *
+FROM users
+WHERE email = :email AND is_active = true
+LIMIT 1;
+*/
 export const registerUser = async ({email, password, nickname}) => {
   //이메일 중복 체크 
   const {data:existUser} = await supabase
@@ -18,6 +24,11 @@ export const registerUser = async ({email, password, nickname}) => {
 
 
   //데이터 삽입 
+  /*
+  INSERT INTO users (email, password, nickname)
+  VALUES (:email, :password, :nickname)
+  RETURNING *;
+  */
   const {data, error} = await supabase 
     .from('users')
     // .insert({email:email, password:password, nickname:nickname})
@@ -32,14 +43,15 @@ export const registerUser = async ({email, password, nickname}) => {
 }
 
 
+
 // 로그인 처리 
 // email, password가 정상적으로 되어있는지 체크하기 
-
+/*
+SELECT * FROM users
+WHERE email = email AND password = password
+LIMIT 1;
+*/
 export const loginUser = async  ({email, password}) => {
-  /*
-    SELECT * FROM users
-    WHERE email=email ans password = password
-  */ 
   console.log(email, password);
     const {data, error} = await supabase
       .from('users')
@@ -61,6 +73,12 @@ export const loginUser = async  ({email, password}) => {
 
 /* 회원 탈퇴 처리 */
 //is_active : false로 변경하기 -> UPDATE 사용하기 
+/*
+UPDATE users
+SET is_active = false
+WHERE id = userID
+RETURNING *;
+*/
 export const deleteUser = async (userID) => {
   const { data, error } = await supabase
   .from('users')

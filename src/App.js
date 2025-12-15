@@ -6,6 +6,7 @@ import PostDetail from "./components/PostDetail";
 import NewPost from "./components/NewPost";
 
 const App = () => {
+  //로그인 여부 관리하는 state 
   const [loginUser, setLoginUser] = useState(null);
 
   const handleUserInfo = (user) => {
@@ -13,6 +14,8 @@ const App = () => {
   };
 
   return (
+    //로그인 x -> <UserLogin/> 
+    //로그인 o -> <Routes> 목록 보여줌 
     <BrowserRouter>
       <div id="app">
         {

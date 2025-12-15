@@ -2,6 +2,8 @@ import { useState } from "react"
 import {creatPost} from '../API/postsAPI'
 import { useNavigate } from "react-router-dom";
 
+/* 새로운 게시글 작성  */
+
 const NewPost = ({userID}) => {
   // 작성자 : userID(App.js에서 props로 전달받음)
 
@@ -16,6 +18,8 @@ const NewPost = ({userID}) => {
 
     // 값이 다 입력이 되었다고 가정. 
     try {
+      //postAPI에서 creatPost 호출
+      //호출 성공 : navigate('/') 로 새로운 게시글 전달하고 메인페이지로 이동 
       const data = await creatPost({title, content, userID});
       if(data){
         alert('게시글이 등록되었습니다.')

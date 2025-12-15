@@ -3,8 +3,10 @@ import { useParams } from "react-router-dom";
 import { getPostById, getComments, updatePost } from "../API/postsAPI";
 import { useNavigate } from "react-router-dom";
 
+// 개별 게시글 상세화면 (제목, 본문, 댓글, 로그인id = 작성자 id>수정/삭제 가능)
 
 const PostDetail = ({userID}) => {
+  //url에서 id를 가져옴(개별게시글의 경로는 /id 이기 때문.) 구조분해 사용한듯? 
   const {id} = useParams();
   const navigate = useNavigate(); // 페이지 이동 훅
 
@@ -16,6 +18,8 @@ const PostDetail = ({userID}) => {
   const [content, setContent] = useState('');
   
 
+  // [id] : id가 바뀌면 다시 로딩하는 Effect동작 
+  // postAPI에서 getPostById(id)
   useEffect(()=>{
     const fetchData = async ()=>{
       try{
@@ -27,6 +31,7 @@ const PostDetail = ({userID}) => {
         setTitle(postData.title ?? "")
         setContent(postData.content ?? "")
 
+        //댓글
         const commentData = await getComments(id);
         setComments(commentData);
       } catch (error ){
@@ -41,14 +46,21 @@ const PostDetail = ({userID}) => {
   }
 
   //수정 버튼 클릭 시 처리
+  //update state가 false : 기존 게시글 보여짐 
+  // true : 수정 가능 
+  // userID 가 post.user_id와 같을 경우에만 수정/삭제 버튼 보여짐
+  //userID 는 APP.js에서 props로 전달받기위해 보낸 값. 
   const handleUpdate = async() => {
     try {
+      // updatePost는 postAPI에서 불러옴. id, title, content의 값을 호출함
+      // 호출 성공 : 화면의 state 종료. 수정모드 종료 
+      // 호출 실패 : 에러 문구 
       const data = await updatePost({id , title, content});
-      if (data) {
 
+      if (data) {
         const postData = await getPostById(id);
         setPost(postData);
-        
+
         // 화면에 즉시 반영
         setPost(data);
 
